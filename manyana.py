@@ -243,7 +243,8 @@ def insert_tree(output, tree, from_right, anchored_right):
     line, count, lowtrees, hightrees, depth = tree
     for new_tree in lowtrees:
         insert_tree(output, new_tree, from_right, True)
-    output.append((line, depth, anchored_right, count, not from_right, from_right))
+    visible = count % 2
+    output.append((line, depth, anchored_right, count, visible and not from_right, visible and from_right))
     for new_tree in hightrees:
         insert_tree(output, new_tree, from_right, False)
 
@@ -463,6 +464,12 @@ def test_deleted_both2():
     right = update_state(initial, ['A', 'Y'])
     right = update_state(initial, ['Y'])
     check_merges(left, right, ['X', 'Y'], [SAL, 'X', MAR, 'Y', END])
+
+def test_merge_with_ancestor():
+    initial = initial_state(['A', 'B'])
+    left = update_state(initial, ['A', 'X', 'B'])
+    left = update_state(left, ['A', 'L', 'B'])
+    check_merges(left, initial, ['A', 'L', 'B'])
 
 def test_update_insert_multiple():
     initial = initial_state(['A', 'B'])
